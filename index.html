@@ -1372,6 +1372,7 @@ function startPractice(topicIdx){
   state={mode:'practice',topic:topicIdx,
     questions:shuffle(QUESTIONS.filter(q=>q.topic===topicIdx)),
     current:0,selected:[],answered:false,results:[],
+    history:{}, // stores per-question state: {selected, answered, correct}
     lastMode:'practice',lastTopic:topicIdx};
   showScreen('quiz');
   renderQuestion();
@@ -1381,6 +1382,7 @@ function startMock(){
   state={mode:'mock',topic:null,
     questions:shuffle(QUESTIONS).slice(0,75),
     current:0,selected:[],answered:false,results:[],
+    history:{}, // stores per-question state: {selected, answered, correct}
     lastMode:'mock',lastTopic:null};
   showScreen('quiz');
   renderQuestion();
@@ -1394,8 +1396,16 @@ function retryQuiz(){
 
 function renderQuestion(){
   const q=state.questions[state.current];
-  state.selected=[];
-  state.answered=false;
+  const saved=state.history[state.current];
+
+  // restore or reset per-question state
+  if(saved){
+    state.selected=[...saved.selected];
+    state.answered=saved.answered;
+  } else {
+    state.selected=[];
+    state.answered=false;
+  }
 
   // progress
   const pct=(state.current/state.questions.length)*100;
@@ -1423,11 +1433,36 @@ function renderQuestion(){
     const btn=document.createElement('button');
     btn.className='option-btn';
     btn.innerHTML=`<span class="opt-key">${key}</span><span>${opt.slice(3)}</span>`;
-    btn.onclick=()=>handleSelect(key,btn,q);
+    if(!saved || !saved.answered){
+      btn.onclick=()=>handleSelect(key,btn,q);
+    }
     oc.appendChild(btn);
   });
 
-  document.getElementById('feedback-area').innerHTML='';
+  // restore answered state visually
+  if(saved && saved.answered){
+    document.querySelectorAll('.option-btn').forEach(btn=>{
+      btn.disabled=true;
+      const key=btn.querySelector('.opt-key').textContent.trim();
+      if(q.answer.includes(key)) btn.classList.add('correct');
+      else if(saved.selected.includes(key)) btn.classList.add('wrong');
+    });
+    const correct=saved.correct;
+    document.getElementById('feedback-area').innerHTML=`<div class="feedback-box ${correct?'correct':'wrong'}">
+      <span>${correct?'✅':'❌'}</span>
+      <span class="fb-text">${correct?'<strong>Correct!</strong>':`<strong>Incorrect.</strong> Correct answer: <span class="fb-answer">${q.answer.join(', ')}</span>`}</span>
+    </div>`;
+  } else {
+    document.getElementById('feedback-area').innerHTML='';
+  }
+
+  // restore selected (not yet answered)
+  if(saved && !saved.answered){
+    document.querySelectorAll('.option-btn').forEach(btn=>{
+      const key=btn.querySelector('.opt-key').textContent.trim();
+      if(saved.selected.includes(key)) btn.classList.add('selected');
+    });
+  }
 
   // bottom bar
   renderBottomBar(q);
@@ -1440,6 +1475,17 @@ function renderQuestion(){
 function renderBottomBar(q){
   const bb=document.getElementById('bottom-bar');
   bb.innerHTML='';
+
+  // Prev button — always show if not on first question
+  if(state.current>0){
+    const pb=document.createElement('button');
+    pb.className='btn-secondary';
+    pb.textContent='‹ Prev';
+    pb.onclick=()=>{ state.current--; renderQuestion(); };
+    bb.appendChild(pb);
+  }
+
+  // Check Answer button for unanswered multi-select
   if(q && q.multi && !state.answered){
     const cb=document.createElement('button');
     cb.className='btn-primary';
@@ -1447,6 +1493,16 @@ function renderBottomBar(q){
     cb.id='check-btn';
     cb.onclick=()=>submitMulti(q);
     bb.appendChild(cb);
+  }
+
+  // Next/Finish button if already answered
+  if(state.answered){
+    const isLast=state.current===state.questions.length-1;
+    const nb=document.createElement('button');
+    nb.className='btn-primary';
+    nb.textContent=isLast?'See Results ›':'Next ›';
+    nb.onclick=isLast?showResults:nextQuestion;
+    bb.appendChild(nb);
   }
 }
 
@@ -1482,7 +1538,17 @@ function checkAnswer(q){
     else if(state.selected.includes(key)) btn.classList.add('wrong');
   });
 
-  state.results.push({q,userAnswer:[...state.selected],correct});
+  // Save this question's state to history
+  state.history[state.current]={
+    selected:[...state.selected],
+    answered:true,
+    correct
+  };
+
+  // Update results: replace if revisited, otherwise push
+  const existingIdx=state.results.findIndex(r=>r.q.id===q.id);
+  if(existingIdx>=0) state.results[existingIdx]={q,userAnswer:[...state.selected],correct};
+  else state.results.push({q,userAnswer:[...state.selected],correct});
 
   const fb=document.getElementById('feedback-area');
   fb.innerHTML=`<div class="feedback-box ${correct?'correct':'wrong'}">
@@ -1495,24 +1561,8 @@ function checkAnswer(q){
     fb.scrollIntoView({behavior:'smooth',block:'nearest'});
   },100);
 
-  // update bottom bar with next/finish
-  const bb=document.getElementById('bottom-bar');
-  bb.innerHTML='';
-  const isLast=state.current===state.questions.length-1;
-  const nb=document.createElement('button');
-  nb.className='btn-primary';
-  nb.textContent=isLast?'See Results ›':'Next Question ›';
-  nb.onclick=isLast?showResults:nextQuestion;
-  bb.appendChild(nb);
-
-  // add prev button if not first
-  if(state.current>0){
-    const pb=document.createElement('button');
-    pb.className='btn-secondary';
-    pb.textContent='‹ Prev';
-    pb.onclick=()=>{state.current--;renderQuestion();};
-    bb.insertBefore(pb,nb);
-  }
+  // re-render bottom bar with prev + next/finish
+  renderBottomBar(q);
 }
 
 function nextQuestion(){
