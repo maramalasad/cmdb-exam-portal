@@ -134,7 +134,7 @@
   .topic-card .t-count { font-size:0.78rem; color:var(--muted); font-family:'Space Mono',monospace; }
 
   /* QUIZ */
-  #quiz { max-width:860px; margin:0 auto; padding:1.5rem; min-height:100vh; }
+  #quiz { max-width:860px; margin:0 auto; padding:1.5rem; padding-bottom:calc(6rem + env(safe-area-inset-bottom, 0px)); min-height:100vh; }
   .quiz-header {
     display:flex; align-items:center; justify-content:space-between;
     margin-bottom:1.5rem; flex-wrap:wrap; gap:1rem;
@@ -284,8 +284,9 @@
     .question-card{padding:1.25rem;}
     .q-text{font-size:0.97rem;}
     .result-score{font-size:3.5rem;}
-    .action-row{justify-content:stretch;}
+    .action-row{justify-content:stretch; position:sticky; bottom:0; background:var(--bg); padding:0.75rem 0 calc(0.75rem + env(safe-area-inset-bottom, 0px)); z-index:10;}
     .action-row>*{flex:1;text-align:center;}
+    #quiz { padding-bottom: calc(7rem + env(safe-area-inset-bottom, 0px)); }
   }
 </style>
 </head>
