@@ -2,292 +2,295 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CIS-DF Exam Practice Portal</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>CIS-DF Exam Portal</title>
 <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --bg: #0a0e1a;
-    --surface: #111827;
-    --surface2: #1a2235;
-    --border: #1e2d45;
-    --accent: #00d4ff;
-    --accent2: #7c3aed;
-    --green: #10b981;
-    --red: #ef4444;
-    --yellow: #f59e0b;
-    --text: #e2e8f0;
-    --muted: #64748b;
-    --card: #141d2e;
-  }
-  * { margin:0; padding:0; box-sizing:border-box; }
-  body {
-    font-family:'Syne',sans-serif;
-    background:var(--bg);
-    color:var(--text);
-    min-height:100vh;
-    overflow-x:hidden;
-  }
-  body::before {
-    content:'';
-    position:fixed; inset:0;
-    background-image:
-      linear-gradient(rgba(0,212,255,0.03) 1px,transparent 1px),
-      linear-gradient(90deg,rgba(0,212,255,0.03) 1px,transparent 1px);
-    background-size:40px 40px;
-    pointer-events:none; z-index:0;
-  }
-  .screen { display:none; position:relative; z-index:1; }
-  .screen.active { display:block; }
+:root {
+  --bg:#0a0e1a; --surface:#111827; --surface2:#1a2235; --border:#1e2d45;
+  --accent:#00d4ff; --accent2:#7c3aed; --green:#10b981; --red:#ef4444;
+  --yellow:#f59e0b; --text:#e2e8f0; --muted:#64748b; --card:#141d2e;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html{scroll-behavior:smooth;}
+body{
+  font-family:'Syne',sans-serif;
+  background:var(--bg); color:var(--text);
+  min-height:100vh; overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:''; position:fixed; inset:0;
+  background-image:
+    linear-gradient(rgba(0,212,255,0.03) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,212,255,0.03) 1px,transparent 1px);
+  background-size:40px 40px; pointer-events:none; z-index:0;
+}
 
-  /* HOME */
-  #home {
-    min-height:100vh;
-    display:flex; flex-direction:column;
-    align-items:center; justify-content:center;
-    padding:2rem; text-align:center;
-  }
-  .logo-mark {
-    width:80px; height:80px;
-    background:linear-gradient(135deg,var(--accent),var(--accent2));
-    border-radius:20px;
-    display:flex; align-items:center; justify-content:center;
-    font-family:'Space Mono',monospace;
-    font-size:1.6rem; font-weight:700; color:#fff;
-    margin:0 auto 2rem;
-    box-shadow:0 0 40px rgba(0,212,255,0.3);
-    animation:pulse-glow 3s ease-in-out infinite;
-  }
-  @keyframes pulse-glow {
-    0%,100%{box-shadow:0 0 40px rgba(0,212,255,0.3);}
-    50%{box-shadow:0 0 60px rgba(0,212,255,0.5),0 0 80px rgba(124,58,237,0.3);}
-  }
-  .home-title {
-    font-size:clamp(2rem,5vw,3.5rem);
-    font-weight:800; line-height:1.1; margin-bottom:0.5rem;
-    background:linear-gradient(135deg,#fff 40%,var(--accent));
-    -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
-  }
-  .home-sub {
-    font-size:1rem; color:var(--muted); margin-bottom:0.5rem;
-    font-family:'Space Mono',monospace; letter-spacing:0.1em; text-transform:uppercase;
-  }
-  .home-desc {
-    font-size:1.05rem; color:#94a3b8;
-    max-width:520px; margin:1rem auto 3rem; line-height:1.7;
-  }
-  .stats-row { display:flex; gap:2rem; justify-content:center; flex-wrap:wrap; margin-bottom:3rem; }
-  .stat-pill {
-    background:var(--surface2); border:1px solid var(--border);
-    border-radius:12px; padding:0.8rem 1.6rem; text-align:center;
-  }
-  .stat-pill .num { font-family:'Space Mono',monospace; font-size:1.5rem; font-weight:700; color:var(--accent); }
-  .stat-pill .lbl { font-size:0.75rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.08em; }
-  .mode-cards {
-    display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
-    gap:1.5rem; max-width:700px; width:100%; margin-bottom:2rem;
-  }
-  .mode-card {
-    background:var(--card); border:1px solid var(--border);
-    border-radius:20px; padding:2rem; cursor:pointer;
-    transition:all 0.3s ease; text-align:left; position:relative; overflow:hidden;
-  }
-  .mode-card::before {
-    content:''; position:absolute; inset:0; opacity:0;
-    transition:opacity 0.3s; border-radius:20px;
-  }
-  .mode-card.practice::before { background:linear-gradient(135deg,rgba(0,212,255,0.08),transparent); }
-  .mode-card.mock::before { background:linear-gradient(135deg,rgba(124,58,237,0.12),transparent); }
-  .mode-card:hover { transform:translateY(-4px); border-color:var(--accent); }
-  .mode-card:hover::before { opacity:1; }
-  .mode-card .icon { font-size:2rem; margin-bottom:1rem; display:block; }
-  .mode-card h3 { font-size:1.3rem; font-weight:700; margin-bottom:0.5rem; }
-  .mode-card p { font-size:0.88rem; color:var(--muted); line-height:1.6; }
-  .mode-card .badge {
-    display:inline-block; margin-top:1rem;
-    padding:0.25rem 0.75rem; border-radius:999px;
-    font-size:0.75rem; font-family:'Space Mono',monospace; font-weight:700;
-  }
-  .mode-card.practice .badge { background:rgba(0,212,255,0.15); color:var(--accent); }
-  .mode-card.mock .badge { background:rgba(124,58,237,0.2); color:#a78bfa; }
+/* ── SCREENS ── */
+.screen{display:none;position:relative;z-index:1;min-height:100vh;}
+.screen.active{display:flex;flex-direction:column;}
 
-  /* TOPIC SELECT */
-  #topic-select { max-width:800px; margin:0 auto; padding:2rem; min-height:100vh; }
-  .back-btn {
-    background:none; border:1px solid var(--border); color:var(--muted); cursor:pointer;
-    padding:0.5rem 1rem; border-radius:8px;
-    font-family:'Space Mono',monospace; font-size:0.8rem;
-    margin-bottom:2rem; display:inline-flex; align-items:center; gap:0.5rem;
-    transition:all 0.2s;
-  }
-  .back-btn:hover { border-color:var(--accent); color:var(--accent); }
-  .section-title { font-size:1.8rem; font-weight:800; margin-bottom:0.5rem; }
-  .section-sub { color:var(--muted); font-size:0.9rem; margin-bottom:2rem; font-family:'Space Mono',monospace; }
-  .topic-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:1rem; }
-  .topic-card {
-    background:var(--card); border:1px solid var(--border);
-    border-radius:16px; padding:1.5rem; cursor:pointer; transition:all 0.25s;
-  }
-  .topic-card:hover { border-color:var(--accent); transform:translateY(-2px); }
-  .topic-card .t-icon { font-size:1.5rem; margin-bottom:0.75rem; }
-  .topic-card .t-name { font-size:0.95rem; font-weight:700; margin-bottom:0.4rem; }
-  .topic-card .t-count { font-size:0.78rem; color:var(--muted); font-family:'Space Mono',monospace; }
+/* ── HOME ── */
+#home{
+  align-items:center; justify-content:center;
+  padding:1.5rem 1rem; text-align:center; gap:0;
+}
+.logo-mark{
+  width:64px;height:64px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  border-radius:18px; display:flex; align-items:center; justify-content:center;
+  font-family:'Space Mono',monospace; font-size:1.3rem; font-weight:700; color:#fff;
+  margin:0 auto 1.25rem;
+  box-shadow:0 0 40px rgba(0,212,255,0.35);
+  animation:pulse-glow 3s ease-in-out infinite;
+}
+@keyframes pulse-glow{
+  0%,100%{box-shadow:0 0 30px rgba(0,212,255,0.3);}
+  50%{box-shadow:0 0 55px rgba(0,212,255,0.55),0 0 70px rgba(124,58,237,0.3);}
+}
+.home-sub{font-size:0.72rem;color:var(--muted);letter-spacing:0.15em;text-transform:uppercase;font-family:'Space Mono',monospace;margin-bottom:0.4rem;}
+.home-title{
+  font-size:clamp(1.8rem,7vw,3rem); font-weight:800; line-height:1.1; margin-bottom:0.75rem;
+  background:linear-gradient(135deg,#fff 40%,var(--accent));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.home-desc{font-size:0.88rem;color:#94a3b8;max-width:400px;margin:0 auto 1.5rem;line-height:1.6;}
+.stats-row{display:flex;gap:0.6rem;justify-content:center;flex-wrap:wrap;margin-bottom:1.75rem;}
+.stat-pill{
+  background:var(--surface2);border:1px solid var(--border);
+  border-radius:10px;padding:0.6rem 1rem;text-align:center;min-width:70px;
+}
+.stat-pill .num{font-family:'Space Mono',monospace;font-size:1.2rem;font-weight:700;color:var(--accent);}
+.stat-pill .lbl{font-size:0.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.07em;}
+.mode-cards{display:flex;flex-direction:column;gap:0.9rem;width:100%;max-width:420px;}
+.mode-card{
+  background:var(--card);border:1.5px solid var(--border);
+  border-radius:18px;padding:1.4rem;cursor:pointer;
+  transition:all 0.25s ease;text-align:left;position:relative;overflow:hidden;
+  display:flex;align-items:center;gap:1rem;
+  -webkit-user-select:none;user-select:none;
+}
+.mode-card:active{transform:scale(0.97);}
+.mode-card::before{
+  content:'';position:absolute;inset:0;opacity:0;transition:opacity 0.3s;border-radius:18px;
+}
+.mode-card.practice::before{background:linear-gradient(135deg,rgba(0,212,255,0.1),transparent);}
+.mode-card.mock::before{background:linear-gradient(135deg,rgba(124,58,237,0.14),transparent);}
+.mode-card:hover{border-color:var(--accent);}
+.mode-card:hover::before{opacity:1;}
+.mode-card .mc-icon{font-size:2rem;flex-shrink:0;}
+.mode-card .mc-body{flex:1;}
+.mode-card h3{font-size:1rem;font-weight:700;margin-bottom:0.2rem;}
+.mode-card p{font-size:0.78rem;color:var(--muted);line-height:1.5;}
+.mode-card .mc-arrow{font-size:1.2rem;color:var(--muted);flex-shrink:0;}
 
-  /* QUIZ */
-  #quiz { max-width:860px; margin:0 auto; padding:1.5rem; padding-bottom:calc(6rem + env(safe-area-inset-bottom, 0px)); min-height:100vh; }
-  .quiz-header {
-    display:flex; align-items:center; justify-content:space-between;
-    margin-bottom:1.5rem; flex-wrap:wrap; gap:1rem;
-  }
-  .quiz-meta { font-family:'Space Mono',monospace; font-size:0.8rem; color:var(--muted); }
-  .progress-bar { height:4px; background:var(--border); border-radius:2px; margin-bottom:1.5rem; overflow:hidden; }
-  .progress-fill {
-    height:100%;
-    background:linear-gradient(90deg,var(--accent),var(--accent2));
-    border-radius:2px; transition:width 0.4s ease;
-  }
-  .exhibit {
-    background:var(--surface2); border:1px solid var(--border);
-    border-left:3px solid var(--yellow); border-radius:12px;
-    padding:1rem 1.25rem; margin-bottom:1.25rem;
-    font-family:'Space Mono',monospace; font-size:0.82rem;
-    color:#cbd5e1; line-height:1.7; white-space:pre-wrap;
-  }
-  .exhibit-label {
-    font-size:0.7rem; text-transform:uppercase; letter-spacing:0.1em;
-    color:var(--yellow); font-weight:700; margin-bottom:0.5rem; display:block;
-  }
-  .question-card {
-    background:var(--card); border:1px solid var(--border);
-    border-radius:20px; padding:2rem; margin-bottom:1.5rem;
-  }
-  .q-number {
-    font-family:'Space Mono',monospace; font-size:0.75rem;
-    color:var(--accent); letter-spacing:0.1em; text-transform:uppercase; margin-bottom:0.75rem;
-  }
-  .q-text { font-size:1.05rem; line-height:1.7; color:var(--text); margin-bottom:1.75rem; font-weight:600; }
-  .options { display:flex; flex-direction:column; gap:0.75rem; }
-  .option-btn {
-    background:var(--surface2); border:1.5px solid var(--border);
-    border-radius:12px; padding:1rem 1.25rem; text-align:left; cursor:pointer;
-    transition:all 0.2s; display:flex; align-items:flex-start; gap:0.85rem;
-    font-family:'Syne',sans-serif; font-size:0.95rem; color:var(--text);
-  }
-  .option-btn:hover:not(:disabled) { border-color:var(--accent); background:rgba(0,212,255,0.06); }
-  .option-btn .opt-key {
-    font-family:'Space Mono',monospace; font-size:0.85rem;
-    color:var(--accent); min-width:22px; padding-top:1px;
-    font-weight:700;
-  }
-  .option-btn.selected { border-color:var(--accent); background:rgba(0,212,255,0.1); }
-  .option-btn.correct  { border-color:var(--green); background:rgba(16,185,129,0.1); }
-  .option-btn.wrong    { border-color:var(--red); background:rgba(239,68,68,0.08); }
-  .option-btn:disabled { cursor:default; }
-  .option-btn.correct .opt-key { color:var(--green); }
-  .option-btn.wrong .opt-key   { color:var(--red); }
-  .multi-hint {
-    font-size:0.78rem; color:var(--yellow); font-family:'Space Mono',monospace;
-    margin-bottom:1rem; display:flex; align-items:center; gap:0.4rem;
-  }
-  .feedback-box {
-    border-radius:12px; padding:1rem 1.25rem; margin-top:1rem;
-    font-size:0.92rem; display:flex; align-items:flex-start; gap:0.75rem;
-    animation:slide-up 0.3s ease;
-  }
-  @keyframes slide-up {
-    from{opacity:0;transform:translateY(8px);}
-    to{opacity:1;transform:translateY(0);}
-  }
-  .feedback-box.correct { background:rgba(16,185,129,0.1); border:1px solid rgba(16,185,129,0.3); }
-  .feedback-box.wrong   { background:rgba(239,68,68,0.08); border:1px solid rgba(239,68,68,0.25); }
-  .feedback-box .fb-icon { font-size:1.1rem; }
-  .feedback-box .fb-text { line-height:1.6; }
-  .feedback-box .fb-answer { font-weight:700; color:var(--green); }
-  .action-row { display:flex; gap:1rem; justify-content:flex-end; flex-wrap:wrap; }
-  .btn-primary {
-    background:linear-gradient(135deg,var(--accent),#0099cc);
-    color:#000; font-family:'Syne',sans-serif; font-weight:700;
-    border:none; border-radius:12px; padding:0.85rem 2rem;
-    cursor:pointer; font-size:0.95rem; transition:all 0.2s;
-    box-shadow:0 4px 15px rgba(0,212,255,0.3);
-  }
-  .btn-primary:hover { transform:translateY(-2px); box-shadow:0 6px 20px rgba(0,212,255,0.4); }
-  .btn-secondary {
-    background:var(--surface2); color:var(--text);
-    font-family:'Syne',sans-serif; font-weight:600;
-    border:1px solid var(--border); border-radius:12px;
-    padding:0.85rem 1.5rem; cursor:pointer; font-size:0.95rem; transition:all 0.2s;
-  }
-  .btn-secondary:hover { border-color:var(--accent); color:var(--accent); }
+/* ── HEADER BAR (shared) ── */
+.top-bar{
+  display:flex;align-items:center;gap:0.75rem;
+  padding:1rem 1rem 0.5rem;
+  flex-shrink:0;
+}
+.back-btn{
+  background:none;border:1px solid var(--border);color:var(--muted);cursor:pointer;
+  padding:0.45rem 0.85rem;border-radius:8px;
+  font-family:'Space Mono',monospace;font-size:0.75rem;
+  display:inline-flex;align-items:center;gap:0.4rem;
+  transition:all 0.2s;white-space:nowrap;flex-shrink:0;
+}
+.back-btn:active{background:rgba(0,212,255,0.08);border-color:var(--accent);color:var(--accent);}
+.top-bar-title{font-size:0.95rem;font-weight:700;flex:1;truncate:ellipsis;overflow:hidden;white-space:nowrap;}
 
-  /* RESULTS */
-  #results { max-width:800px; margin:0 auto; padding:2rem; min-height:100vh; }
-  .result-hero {
-    text-align:center; padding:3rem 2rem;
-    background:var(--card); border:1px solid var(--border);
-    border-radius:24px; margin-bottom:2rem;
-    position:relative; overflow:hidden;
-  }
-  .result-hero::before {
-    content:''; position:absolute; top:-50%; left:50%; transform:translateX(-50%);
-    width:300px; height:300px;
-    background:radial-gradient(circle,rgba(0,212,255,0.1) 0%,transparent 70%);
-    pointer-events:none;
-  }
-  .result-score { font-family:'Space Mono',monospace; font-size:5rem; font-weight:700; line-height:1; margin-bottom:0.5rem; }
-  .result-score.pass { color:var(--green); }
-  .result-score.fail { color:var(--red); }
-  .result-label { font-size:1.4rem; font-weight:800; margin-bottom:0.5rem; }
-  .result-sub { font-size:0.9rem; color:var(--muted); font-family:'Space Mono',monospace; }
-  .result-stats { display:flex; gap:1rem; justify-content:center; flex-wrap:wrap; margin-top:2rem; }
-  .r-stat { background:var(--surface2); border:1px solid var(--border); border-radius:12px; padding:1rem 1.5rem; text-align:center; }
-  .r-stat .n { font-family:'Space Mono',monospace; font-size:1.4rem; font-weight:700; }
-  .r-stat .n.g { color:var(--green); }
-  .r-stat .n.r { color:var(--red); }
-  .r-stat .l { font-size:0.75rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.07em; margin-top:0.2rem; }
-  .review-title { font-size:1.3rem; font-weight:800; margin-bottom:1.25rem; display:flex; align-items:center; gap:0.75rem; }
-  .review-filter { display:flex; gap:0.5rem; margin-bottom:1.5rem; flex-wrap:wrap; }
-  .filter-btn {
-    padding:0.4rem 1rem; border-radius:999px;
-    border:1px solid var(--border); background:var(--surface2);
-    color:var(--muted); cursor:pointer; font-size:0.8rem;
-    font-family:'Space Mono',monospace; transition:all 0.2s;
-  }
-  .filter-btn.active { border-color:var(--accent); color:var(--accent); background:rgba(0,212,255,0.08); }
-  .review-item {
-    background:var(--card); border:1px solid var(--border);
-    border-radius:16px; padding:1.25rem; margin-bottom:0.75rem;
-    border-left:3px solid var(--border);
-  }
-  .review-item.correct { border-left-color:var(--green); }
-  .review-item.wrong   { border-left-color:var(--red); }
-  .review-item .ri-q { font-size:0.88rem; color:var(--text); margin-bottom:0.6rem; line-height:1.5; }
-  .review-item .ri-meta { font-family:'Space Mono',monospace; font-size:0.75rem; display:flex; gap:1.5rem; flex-wrap:wrap; }
-  .ri-meta .ans-label { color:var(--muted); }
-  .ri-meta .ans-val.g { color:var(--green); }
-  .ri-meta .ans-val.r { color:var(--red); }
-  .ri-qnum { font-family:'Space Mono',monospace; font-size:0.7rem; color:var(--muted); margin-bottom:0.4rem; }
-  .toast {
-    position:fixed; bottom:2rem; right:2rem;
-    background:var(--surface); border:1px solid var(--accent);
-    border-radius:12px; padding:1rem 1.5rem;
-    font-family:'Space Mono',monospace; font-size:0.85rem;
-    color:var(--accent); z-index:1000;
-    animation:toast-in 0.3s ease; max-width:320px;
-  }
-  @keyframes toast-in {
-    from{opacity:0;transform:translateY(20px);}
-    to{opacity:1;transform:translateY(0);}
-  }
-  @media(max-width:600px){
-    .quiz-header{flex-direction:column;align-items:flex-start;}
-    .question-card{padding:1.25rem;}
-    .q-text{font-size:0.97rem;}
-    .result-score{font-size:3.5rem;}
-    .action-row{justify-content:stretch; position:sticky; bottom:0; background:var(--bg); padding:0.75rem 0 calc(0.75rem + env(safe-area-inset-bottom, 0px)); z-index:10;}
-    .action-row>*{flex:1;text-align:center;}
-    #quiz { padding-bottom: calc(7rem + env(safe-area-inset-bottom, 0px)); }
-  }
+/* ── TOPIC SELECT ── */
+#topic-select{padding:0;}
+.topic-scroll{flex:1;overflow-y:auto;padding:0.75rem 1rem 2rem;}
+.section-label{font-size:0.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;font-family:'Space Mono',monospace;margin-bottom:0.75rem;}
+.topic-list{display:flex;flex-direction:column;gap:0.65rem;}
+.topic-card{
+  background:var(--card);border:1.5px solid var(--border);
+  border-radius:14px;padding:1rem 1.1rem;cursor:pointer;
+  transition:all 0.2s;display:flex;align-items:center;gap:0.85rem;
+}
+.topic-card:active{transform:scale(0.98);border-color:var(--accent);}
+.topic-card .tc-icon{font-size:1.4rem;flex-shrink:0;}
+.topic-card .tc-info{flex:1;}
+.topic-card .tc-name{font-size:0.92rem;font-weight:700;margin-bottom:0.15rem;}
+.topic-card .tc-count{font-size:0.72rem;color:var(--muted);font-family:'Space Mono',monospace;}
+.topic-card .tc-arrow{color:var(--muted);font-size:1rem;}
+.topic-card:hover{border-color:var(--accent);}
+
+/* ── QUIZ ── */
+#quiz{padding:0;}
+.quiz-top{padding:0.75rem 1rem 0;flex-shrink:0;}
+.quiz-status{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 0 0.6rem;
+  font-family:'Space Mono',monospace;font-size:0.72rem;color:var(--muted);
+}
+.quiz-status .qs-topic{
+  background:var(--surface2);border:1px solid var(--border);
+  border-radius:6px;padding:0.2rem 0.6rem;font-size:0.68rem;
+}
+.progress-bar{height:3px;background:var(--border);border-radius:2px;overflow:hidden;margin-bottom:0.75rem;}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:2px;transition:width 0.4s ease;}
+
+.quiz-scroll{flex:1;overflow-y:auto;padding:0 1rem 1rem;}
+.exhibit{
+  background:var(--surface2);border:1px solid var(--border);
+  border-left:3px solid var(--yellow);border-radius:12px;
+  padding:0.85rem 1rem;margin-bottom:1rem;
+  font-family:'Space Mono',monospace;font-size:0.75rem;
+  color:#cbd5e1;line-height:1.7;white-space:pre-wrap;
+}
+.exhibit-label{font-size:0.65rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--yellow);font-weight:700;margin-bottom:0.4rem;display:block;}
+.question-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:18px;padding:1.25rem;margin-bottom:0.85rem;
+}
+.q-number{font-family:'Space Mono',monospace;font-size:0.68rem;color:var(--accent);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:0.6rem;}
+.q-text{font-size:0.95rem;line-height:1.65;color:var(--text);margin-bottom:1.25rem;font-weight:600;}
+.multi-hint{
+  font-size:0.72rem;color:var(--yellow);font-family:'Space Mono',monospace;
+  margin-bottom:0.85rem;display:flex;align-items:center;gap:0.4rem;
+  background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.2);
+  border-radius:8px;padding:0.5rem 0.75rem;
+}
+.options{display:flex;flex-direction:column;gap:0.6rem;}
+.option-btn{
+  background:var(--surface2);border:1.5px solid var(--border);
+  border-radius:12px;padding:0.9rem 1rem;text-align:left;cursor:pointer;
+  transition:all 0.15s;display:flex;align-items:flex-start;gap:0.75rem;
+  font-family:'Syne',sans-serif;font-size:0.9rem;color:var(--text);
+  width:100%;-webkit-user-select:none;user-select:none;
+}
+.option-btn:active:not(:disabled){transform:scale(0.98);}
+.option-btn:hover:not(:disabled){border-color:var(--accent);background:rgba(0,212,255,0.06);}
+.option-btn .opt-key{
+  font-family:'Space Mono',monospace;font-size:0.7rem;font-weight:700;
+  color:var(--accent);min-width:24px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  background:rgba(0,212,255,0.1);border:1px solid rgba(0,212,255,0.2);
+  border-radius:6px;width:24px;height:24px;margin-top:1px;
+}
+.option-btn.selected{border-color:var(--accent);background:rgba(0,212,255,0.1);}
+.option-btn.correct{border-color:var(--green);background:rgba(16,185,129,0.1);}
+.option-btn.wrong{border-color:var(--red);background:rgba(239,68,68,0.08);}
+.option-btn:disabled{cursor:default;}
+.option-btn.correct .opt-key{color:var(--green);background:rgba(16,185,129,0.15);border-color:rgba(16,185,129,0.3);}
+.option-btn.wrong .opt-key{color:var(--red);background:rgba(239,68,68,0.12);border-color:rgba(239,68,68,0.3);}
+.feedback-box{
+  border-radius:12px;padding:0.9rem 1rem;margin-top:0.85rem;
+  font-size:0.88rem;display:flex;align-items:flex-start;gap:0.65rem;
+  animation:slide-up 0.25s ease;line-height:1.5;
+}
+@keyframes slide-up{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+.feedback-box.correct{background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.3);}
+.feedback-box.wrong{background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.25);}
+.feedback-box .fb-answer{font-weight:700;color:var(--green);}
+
+/* ── BOTTOM ACTION BAR ── */
+.bottom-bar{
+  padding:0.85rem 1rem calc(0.85rem + var(--safe-bottom));
+  background:linear-gradient(to top,var(--bg) 80%,transparent);
+  display:flex;gap:0.6rem;flex-shrink:0;
+}
+.btn-primary{
+  flex:1;background:linear-gradient(135deg,var(--accent),#0099cc);
+  color:#000;font-family:'Syne',sans-serif;font-weight:700;
+  border:none;border-radius:12px;padding:0.9rem 1.25rem;cursor:pointer;
+  font-size:0.95rem;transition:all 0.2s;
+  box-shadow:0 4px 15px rgba(0,212,255,0.3);
+}
+.btn-primary:active{transform:scale(0.97);}
+.btn-secondary{
+  background:var(--surface2);color:var(--text);
+  font-family:'Syne',sans-serif;font-weight:600;
+  border:1px solid var(--border);border-radius:12px;
+  padding:0.9rem 1rem;cursor:pointer;font-size:0.9rem;transition:all 0.2s;
+}
+.btn-secondary:active{border-color:var(--accent);color:var(--accent);}
+
+/* Nav arrows for quiz */
+.nav-row{
+  display:flex;align-items:center;gap:0.5rem;
+  padding:0 1rem 0.5rem;flex-shrink:0;
+}
+.nav-btn{
+  background:var(--surface2);border:1px solid var(--border);
+  border-radius:10px;padding:0.6rem 0.85rem;cursor:pointer;
+  font-size:0.85rem;color:var(--muted);transition:all 0.2s;
+  font-family:'Space Mono',monospace;
+}
+.nav-btn:active{border-color:var(--accent);color:var(--accent);}
+.nav-btn:disabled{opacity:0.3;cursor:default;}
+.nav-counter{flex:1;text-align:center;font-family:'Space Mono',monospace;font-size:0.8rem;color:var(--muted);}
+
+/* ── RESULTS ── */
+#results{padding:0;}
+.results-scroll{flex:1;overflow-y:auto;padding:0 1rem 2rem;}
+.result-hero{
+  text-align:center;padding:2rem 1.5rem;
+  background:var(--card);border:1px solid var(--border);
+  border-radius:20px;margin-bottom:1.25rem;position:relative;overflow:hidden;
+}
+.result-hero::before{
+  content:'';position:absolute;top:-40%;left:50%;transform:translateX(-50%);
+  width:250px;height:250px;
+  background:radial-gradient(circle,rgba(0,212,255,0.1) 0%,transparent 70%);
+  pointer-events:none;
+}
+.result-score{font-family:'Space Mono',monospace;font-size:4rem;font-weight:700;line-height:1;margin-bottom:0.4rem;}
+.result-score.pass{color:var(--green);}
+.result-score.fail{color:var(--red);}
+.result-label{font-size:1.2rem;font-weight:800;margin-bottom:0.3rem;}
+.result-sub{font-size:0.78rem;color:var(--muted);font-family:'Space Mono',monospace;}
+.result-stats{display:flex;gap:0.75rem;justify-content:center;flex-wrap:wrap;margin-top:1.5rem;}
+.r-stat{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:0.75rem 1.25rem;text-align:center;}
+.r-stat .n{font-family:'Space Mono',monospace;font-size:1.3rem;font-weight:700;}
+.r-stat .n.g{color:var(--green);}
+.r-stat .n.r{color:var(--red);}
+.r-stat .l{font-size:0.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.07em;margin-top:0.15rem;}
+.review-title{font-size:1.1rem;font-weight:800;margin-bottom:1rem;display:flex;align-items:center;gap:0.5rem;}
+.review-filter{display:flex;gap:0.5rem;margin-bottom:1rem;overflow-x:auto;padding-bottom:0.25rem;}
+.review-filter::-webkit-scrollbar{display:none;}
+.filter-btn{
+  padding:0.35rem 0.9rem;border-radius:999px;white-space:nowrap;
+  border:1px solid var(--border);background:var(--surface2);
+  color:var(--muted);cursor:pointer;font-size:0.75rem;
+  font-family:'Space Mono',monospace;transition:all 0.2s;flex-shrink:0;
+}
+.filter-btn.active{border-color:var(--accent);color:var(--accent);background:rgba(0,212,255,0.08);}
+.review-item{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:14px;padding:1rem;margin-bottom:0.6rem;
+  border-left:3px solid var(--border);
+}
+.review-item.correct{border-left-color:var(--green);}
+.review-item.wrong{border-left-color:var(--red);}
+.review-item .ri-q{font-size:0.84rem;color:var(--text);margin-bottom:0.5rem;line-height:1.5;}
+.review-item .ri-meta{font-family:'Space Mono',monospace;font-size:0.7rem;display:flex;gap:1rem;flex-wrap:wrap;}
+.ri-meta .ans-label{color:var(--muted);}
+.ri-meta .ans-val.g{color:var(--green);}
+.ri-meta .ans-val.r{color:var(--red);}
+.ri-qnum{font-family:'Space Mono',monospace;font-size:0.65rem;color:var(--muted);margin-bottom:0.35rem;}
+
+/* Toast */
+.toast{
+  position:fixed;bottom:calc(1.5rem + var(--safe-bottom));left:50%;transform:translateX(-50%);
+  background:var(--surface);border:1px solid var(--accent);
+  border-radius:12px;padding:0.85rem 1.5rem;
+  font-family:'Space Mono',monospace;font-size:0.8rem;
+  color:var(--accent);z-index:1000;
+  animation:toast-in 0.3s ease;white-space:nowrap;
+  box-shadow:0 8px 30px rgba(0,0,0,0.4);
+}
+@keyframes toast-in{from{opacity:0;transform:translateX(-50%) translateY(16px);}to{opacity:1;transform:translateX(-50%) translateY(0);}}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
 </style>
 </head>
 <body>
@@ -297,7 +300,7 @@
   <div class="logo-mark">SF</div>
   <div class="home-sub">ServiceNow · CIS-DF</div>
   <h1 class="home-title">CMDB Exam<br>Practice Portal</h1>
-  <p class="home-desc">Prepare for the Certified Implementation Specialist — Data Foundations exam with real exam questions across five core topics.</p>
+  <p class="home-desc">Prepare for the CIS-DF certification with real exam questions across five topics.</p>
   <div class="stats-row">
     <div class="stat-pill"><div class="num" id="stat-q">0</div><div class="lbl">Questions</div></div>
     <div class="stat-pill"><div class="num">5</div><div class="lbl">Topics</div></div>
@@ -306,83 +309,99 @@
   </div>
   <div class="mode-cards">
     <div class="mode-card practice" onclick="showTopicSelect()">
-      <span class="icon">📚</span>
-      <h3>Practice Mode</h3>
-      <p>Study topic by topic with instant feedback after each answer. Perfect for focused learning.</p>
-      <span class="badge">Topic by Topic</span>
+      <span class="mc-icon">📚</span>
+      <div class="mc-body">
+        <h3>Practice Mode</h3>
+        <p>Study topic by topic with instant feedback after each answer.</p>
+      </div>
+      <span class="mc-arrow">›</span>
     </div>
     <div class="mode-card mock" onclick="startMock()">
-      <span class="icon">⏱️</span>
-      <h3>Mock Exam</h3>
-      <p>75 random questions from all topics. Scored against the 70% passing threshold.</p>
-      <span class="badge">75 Questions · Scored</span>
+      <span class="mc-icon">⏱️</span>
+      <div class="mc-body">
+        <h3>Mock Exam</h3>
+        <p>75 random questions scored against the 70% pass threshold.</p>
+      </div>
+      <span class="mc-arrow">›</span>
     </div>
   </div>
 </div>
 
 <!-- TOPIC SELECT -->
 <div id="topic-select" class="screen">
-  <button class="back-btn" onclick="showHome()">← Back</button>
-  <h2 class="section-title">Choose a Topic</h2>
-  <p class="section-sub">Select a topic to begin practicing</p>
-  <div class="topic-grid" id="topic-grid"></div>
+  <div class="top-bar">
+    <button class="back-btn" onclick="showHome()">← Home</button>
+    <span class="top-bar-title">Choose Topic</span>
+  </div>
+  <div class="topic-scroll">
+    <div class="section-label">Practice Mode — Select a topic</div>
+    <div class="topic-list" id="topic-list"></div>
+  </div>
 </div>
 
 <!-- QUIZ -->
 <div id="quiz" class="screen">
-  <div class="quiz-header">
-    <button class="back-btn" onclick="confirmExit()">← Exit</button>
-    <div class="quiz-meta" id="quiz-meta"></div>
+  <div class="quiz-top">
+    <div class="top-bar" style="padding:0.75rem 0 0.5rem;">
+      <button class="back-btn" onclick="confirmExit()">← Exit</button>
+      <div class="quiz-status">
+        <span id="quiz-counter"></span>
+        <span class="qs-topic" id="quiz-topic-label"></span>
+      </div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
   </div>
-  <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
-  <div id="exhibit-area"></div>
-  <div class="question-card">
-    <div class="q-number" id="q-number"></div>
-    <div class="q-text" id="q-text"></div>
-    <div class="multi-hint" id="multi-hint" style="display:none">⚠ Select all correct answers, then click Check</div>
-    <div class="options" id="options"></div>
-    <div id="feedback-area"></div>
+  <div class="quiz-scroll" id="quiz-scroll">
+    <div id="exhibit-area"></div>
+    <div class="question-card">
+      <div class="q-number" id="q-number"></div>
+      <div class="q-text" id="q-text"></div>
+      <div class="multi-hint" id="multi-hint" style="display:none">⚠ Select ALL correct answers then tap Check</div>
+      <div class="options" id="options"></div>
+      <div id="feedback-area"></div>
+    </div>
   </div>
-  <div class="action-row" id="action-row"></div>
+  <div class="bottom-bar" id="bottom-bar"></div>
 </div>
 
 <!-- RESULTS -->
 <div id="results" class="screen">
-  <button class="back-btn" onclick="showHome()" style="margin-bottom:1.5rem">← Home</button>
-  <div class="result-hero">
-    <div class="result-score" id="result-score"></div>
-    <div class="result-label" id="result-label"></div>
-    <div class="result-sub" id="result-sub"></div>
-    <div class="result-stats">
-      <div class="r-stat"><div class="n g" id="r-correct"></div><div class="l">Correct</div></div>
-      <div class="r-stat"><div class="n r" id="r-wrong"></div><div class="l">Wrong</div></div>
-      <div class="r-stat"><div class="n" id="r-total" style="color:var(--accent)"></div><div class="l">Total</div></div>
+  <div class="top-bar">
+    <button class="back-btn" onclick="showHome()">← Home</button>
+    <span class="top-bar-title">Results</span>
+  </div>
+  <div class="results-scroll">
+    <div class="result-hero">
+      <div class="result-score" id="result-score"></div>
+      <div class="result-label" id="result-label"></div>
+      <div class="result-sub" id="result-sub"></div>
+      <div class="result-stats">
+        <div class="r-stat"><div class="n g" id="r-correct"></div><div class="l">Correct</div></div>
+        <div class="r-stat"><div class="n r" id="r-wrong"></div><div class="l">Wrong</div></div>
+        <div class="r-stat"><div class="n" id="r-total" style="color:var(--accent)"></div><div class="l">Total</div></div>
+      </div>
     </div>
+    <div class="review-title">📋 Answer Review</div>
+    <div class="review-filter">
+      <button class="filter-btn active" onclick="filterReview('all',this)">All</button>
+      <button class="filter-btn" onclick="filterReview('wrong',this)">Wrong Only</button>
+      <button class="filter-btn" onclick="filterReview('correct',this)">Correct Only</button>
+    </div>
+    <div id="review-list"></div>
   </div>
-  <div class="review-title">📋 Answer Review</div>
-  <div class="review-filter">
-    <button class="filter-btn active" onclick="filterReview('all',this)">All</button>
-    <button class="filter-btn" onclick="filterReview('wrong',this)">Wrong Only</button>
-    <button class="filter-btn" onclick="filterReview('correct',this)">Correct Only</button>
+  <div class="bottom-bar">
+    <button class="btn-primary" onclick="showHome()">Back to Home</button>
+    <button class="btn-secondary" onclick="retryQuiz()">Retry</button>
   </div>
-  <div id="review-list"></div>
 </div>
 
 <script>
-const TOPICS = [
-  { name:"CI Class Management",        icon:"🏗️" },
-  { name:"Discovery, IRE & Ingestion", icon:"🔍" },
-  { name:"Health & Governance",        icon:"🛡️" },
-  { name:"Workspace & Unified Map",    icon:"🗺️" },
-  { name:"CSDM Framework",             icon:"🏛️" },
-];
-
 const QUESTIONS = [
   // ── Topic 0: CI Class Management ──
   {id:1,topic:0,multi:true,
    text:"A CMDB Administrator has built a number of Technology Management Service Offerings (Technical Service Offerings) based on Dynamic CI Groups to better maintain group alignment for the member CI. Which Groups are synced to CIs from the offering that has a relationship to a Dynamic CI Group? (Choose two.)",
    options:["A. Approval Group","B. Managed by Group","C. Support Group","D. Owned by Group"],
-   answer:["C","D"]},
+   answer:["B","C"]},
   {id:3,topic:0,
    text:"A new custom class is needed to reflect a new application being managed in the CMDB. Which roles are minimally needed to add this custom CI class?",
    options:["A. cmdb_inst_admin and personalize_form","B. itil_admin and personalize_form","C. data_classification_admin and personalize_dictionary","D. sn_cmdb_admin and personalize_dictionary"],
@@ -406,7 +425,7 @@ const QUESTIONS = [
   {id:8,topic:0,
    text:"A Data Center Manager is working with the CMDB CI Class Manager to define the relationship between Application Servers and the Applications they host. The company has multiple Application Servers that host one or more Applications. Which describes the relationship between the Application Server table ([cmdb_ci_app_server]) and the Application table ([cmdb_ci_appl])?",
    options:["A. Many-to-one","B. One-to-one","C. One-to-many","D. Many-to-many"],
-   answer:["C"]},
+   answer:["D"]},
   {id:9,topic:0,
    text:"A CMDB Administrator needs to identify which attributes have been created specifically for the Windows Server class. Which tab in the Attributes section is used?",
    options:["A. All","B. Derived","C. Added","D. Child"],
@@ -450,7 +469,7 @@ const QUESTIONS = [
   {id:19,topic:0,multi:true,
    text:"A Windows administration team wants a grouping of CIs using CMDB groups. Which methods can be used? (Choose two.)",
    options:["A. Tag-based queries","B. Scripted queries","C. Saved queries","D. Encoded queries"],
-   answer:["B","C"]},
+   answer:["C","D"]},
   {id:20,topic:0,
    exhibit:"CI Class Manager:\n  Managed by Group = Enterprise IT Services\n\nTechnical Service Offering:\n  Managed by Group = Windows Support\n  Change Group = Change Management Team",
    text:"A CMDB Administrator is managing group data from both the CI Class Manager and a Technical Service Offering for a specific class. What would be the Managed By Group for CIs from this class based on the configured values?",
@@ -563,12 +582,12 @@ const QUESTIONS = [
   {id:46,topic:1,
    text:"Which ServiceNow solution creates automatic relationships?",
    options:["A. IntegrationHub ETL","B. Discovery","C. Workflow Studio","D. Service Mapping"],
-   answer:["D"]},
+   answer:["B"]},
   {id:47,topic:1,
    exhibit:"Apache Web Server Identification Rule:\nCriterion attributes: Class, Configuration file, Version\nPriority: 100\n\nScenario: An Apache Web Server CI was discovered as part of Service Mapping. Today the application owner upgraded Apache to a different version and reran discovery of the service.",
    text:"What will happen in the CMDB?",
    options:["A. The existing Apache Web Server CI will be reconciled and its version will be updated.","B. A duplication error will occur.","C. The Apache Web Server CI will be reclassified as a Web Server CI.","D. A new Apache Web Server CI is created."],
-   answer:["A"]},
+   answer:["D"]},
   {id:48,topic:1,multi:true,
    text:"Configuration Management requires an accurate inventory of devices to be reflected in the CMDB. Which are common use cases for using Agent Client Collector (ACC)? (Choose two.)",
    options:["A. Network devices in the DMZ","B. Devices that intermittently connect to the network","C. Servers in the data center","D. Devices in secure environments"],
@@ -660,7 +679,7 @@ const QUESTIONS = [
   {id:72,topic:2,
    text:"A CMDB Administrator is asked to clean up the CMDB duplicates. What is the preferred way to manage this task?",
    options:["A. My Tasks in the Application Navigator","B. The de-duplication task module","C. The de-duplication dashboard on the CMDB workspace"],
-   answer:["B"]},
+   answer:["C"]},
   {id:73,topic:2,
    text:"A CMDB Administrator identifies duplicate CIs. One was created by a manual import, and the other one was created by automated discovery. The discovered CI has the latest IP address, while the manually imported CI has an accurate relationship to a critical business application. How does the Administrator use the Duplicate CI Remediator to resolve this issue?",
    options:["A. Retain the manually imported CI, and delete the discovered CI","B. Merge the two CIs automatically, retaining all attributes from the discovered CI","C. Retain the discovered CI, but merge the relationship from the manually imported CI","D. Retain the discovered CI, and delete the manually imported CI"],
@@ -688,7 +707,7 @@ const QUESTIONS = [
   {id:79,topic:2,multi:true,
    text:"Configuration Management needs to ensure data quality for all CIs in the CMDB. What areas of data quality for CIs are in the CMDB Health Dashboard? (Choose two.)",
    options:["A. Missing CIs","B. State CIs","C. Duplicate CIs","D. Downgraded CIs","E. Upgraded CIs"],
-   answer:["A","C"]},
+   answer:["B","C"]},
   {id:80,topic:2,
    exhibit:"Server class total: 60,000 records\nDuplicate metric: Healthy CIs/Evaluated = 59,000/60,000\nOrphan metric: Healthy CIs/Evaluated = 45,000/50,000",
    text:"Which configuration explains the difference in the scope of Server CIs (60,000 vs. 50,000) evaluated between the two metrics?",
@@ -697,7 +716,7 @@ const QUESTIONS = [
   {id:81,topic:2,
    text:"CMDB class owners are receiving tasks under the 'My Work' tab in the CMDB Workspace. Which CMDB management tool is generating these tasks?",
    options:["A. CMDB Data Manager","B. De-duplication templates","C. CMDB Health Dashboard"],
-   answer:["C"]},
+   answer:["A"]},
   {id:82,topic:2,
    text:"What ensures data volume in the CMDB manageable?",
    options:["A. Scheduled Jobs","B. Archive Policies","C. Business Rules"],
@@ -713,7 +732,7 @@ const QUESTIONS = [
   {id:85,topic:2,
    text:"The CMDB Configuration Management team wants to manage de-duplication tasks generated from data ingested into the CMDB via the IRE. In which area of the CMDB Workspace can they locate these de-duplication tasks?",
    options:["A. Important actions tile under the Home tab","B. CMDB feature adoption tile under the Insight tab","C. Total status tile under the My Work tab"],
-   answer:["C"]},
+   answer:["A"]},
   {id:86,topic:2,
    text:"Which type of CMDB Data Manager policy creates tasks that allow the assigned individual to update fields on the CI record?",
    options:["A. Compliance","B. Certification","C. Attestation","D. Audit"],
@@ -733,7 +752,7 @@ const QUESTIONS = [
   {id:92,topic:2,
    text:"A CMDB Administrator wants to ensure all short-lived CIs that have not been discovered in the past week are removed. After retiring the CI records, which recommended action does the CMDB Administrator take?",
    options:["A. Create a delete policy","B. Create a business rule","C. Create a scheduled job"],
-   answer:["C"]},
+   answer:["A"]},
   {id:93,topic:2,
    text:"A CMDB Administrator has taken over management of a ServiceNow instance and has determined there are multiple deficiencies in the CMDB. During review of the CMDB Data Foundations Dashboard, the Administrator sees that ServiceNow offers Remediation Playbooks. How can Playbooks assist the Administrator in resolving these issues?",
    options:["A. Playbooks can be installed in the instance to automatically fix issues.","B. Playbooks can help analyze and fix issues.","C. Playbooks can automatically track common CMDB issues and output metrics."],
@@ -753,7 +772,7 @@ const QUESTIONS = [
   {id:97,topic:2,
    text:"The CMDB Administrator wants to leverage the Staleness metric from the CMDB Health Dashboard - Correctness Scorecard. Which field is used to calculate the duration of this metric?",
    options:["A. Updated (sys_updated_on)","B. Created (sys_created_on)","C. Last modified on (last_modified)","D. Most recent discovery (last_discovery)","E. First discovered (first_discovered)"],
-   answer:["D"]},
+   answer:["A"]},
   {id:98,topic:2,
    text:"A data center has many servers. The CMDB Administrator wants to confirm that all servers exist. Which Data Manager policy type does the Administrator implement?",
    options:["A. Attestation","B. Certification","C. Promotion","D. Verification"],
@@ -806,7 +825,7 @@ const QUESTIONS = [
   {id:112,topic:2,
    text:"A CMDB Administrator wants to leverage the Staleness metric from the CMDB Health Dashboard - Correctness Scorecard. What is the default duration of this metric?",
    options:["A. 30 days","B. 24 hours","C. 7 days","D. 60 days"],
-   answer:["A"]},
+   answer:["D"]},
   {id:113,topic:2,
    text:"A Configuration Manager responsible for a specific region wants to use the CMDB Health Dashboard to improve the data quality of the CMDB for that region. The Configuration Manager only sees the overall score and grouped by CI Class. How can the Configuration Manager get a score for regionally relevant CIs?",
    options:["A. On the CMDB health settings, activate the option, Group scores by region","B. Customize the CMDB Health Dashboard scheduled jobs to group the results by region","C. Create CMDB groups with type, health, by region"],
@@ -843,7 +862,7 @@ const QUESTIONS = [
   {id:121,topic:2,
    text:"Where does a user with the appropriate role(s) review and manage the generated tasks after configuring CMDB Data Manager policies?",
    options:["A. CMDB Health Dashboard > Duplicate CIs tab","B. CMDB Workspace > My Work tab","C. CMDB Health Dashboard > Audit tab","D. CMDB Workspace > Management tab"],
-   answer:["D"]},
+   answer:["B"]},
   {id:122,topic:2,
    text:"A Configuration Management Process Owner needs to configure Data Manager for policy tasks to be correctly assigned and aligned with the group attribute assigned to a class in CI Class Manager. Which is the recommended field to be used for a policy task assignment?",
    options:["A. Managed by group","B. Change group","C. Approval group","D. Support group"],
@@ -893,7 +912,7 @@ const QUESTIONS = [
   {id:134,topic:3,multi:true,
    text:"A service owner is using Unified Map to understand the composition of a service but wants to filter out irrelevant information. Which options are available to the service owner from the filter panel? (Choose two.)",
    options:["A. Discovery source","B. CI type","C. Business critically","D. Managed by group"],
-   answer:["B","C"]},
+   answer:["A","B"]},
   {id:135,topic:3,multi:true,
    text:"A CMDB Administrator wants to create a CMDB query to find all databases located in Seattle that are connected to application services. They also want to include incidents related to those databases. Which actions does the company take to build this query? (Choose two.)",
    options:["A. Add to the canvas the Incident table from the Non-CMDB Tables list","B. Add a filter to the database node for location=Seattle","C. Set the relationship level to 'Up to 2nd level relationships'","D. Add property columns to the application service node"],
@@ -971,7 +990,7 @@ const QUESTIONS = [
   {id:153,topic:4,
    text:"In a company there is a need to understand the CSDM maturity level needed. Different stakeholders listed a number of use cases that they expect over time. Which use case requires information objects?",
    options:["A. The Event Operations team wants to automate their events into incident for operational actions.","B. The Business Service Management team wants to understand the operational impact for their consumer parties.","C. The Customer Service team wants to onboard pro-active case management.","D. The SecOps team wants to understand the operational risk in the Business Application context.","E. The Asset Management wants to understand the asset life cycle compliancy in a Business Application context."],
-   answer:["B"]},
+   answer:["D"]},
   {id:154,topic:4,
    text:"A Platform Owner is collaborating with stakeholders in the manufacturing industry to align their CIs with the CSDM 5 framework. They need to map production line monitoring systems to the appropriate CSDM domain. Which CSDM 5 domain does the Platform Owner use?",
    options:["A. Build and Integration (Build)","B. Service Delivery (Manage Technical)","C. Service Consumption (Sell/Consume)","D. Design and Planning (Design)","E. Foundation"],
@@ -983,7 +1002,7 @@ const QUESTIONS = [
   {id:156,topic:4,
    text:"A customer's CMDB is aligned to the CSDM Walk stage. What benefit is provided by the CMDB?",
    options:["A. Enables impact assessments for incident, problem, and change on Business Services","B. Improves the implementation velocity of APM Foundation for future business application rationalization","C. Allows for additional stratification of Technical team's support structure along the lines of OLAs and commitments"],
-   answer:["A"]},
+   answer:["C"]},
   {id:157,topic:4,
    text:"A CMDB Administrator wants to improve data quality related to the CSDM. Which action should the Administrator take to meet this goal?",
    options:["A. Use the default configured CMDB Health Dashboard","B. Start the ServiceNow Health Scan","C. Use the CSDM Data Foundation Dashboard"],
@@ -1039,7 +1058,7 @@ const QUESTIONS = [
   {id:171,topic:4,
    text:"A Service Portfolio Manager wants to know what Application Services their Business Service Offerings depend on. What stage of CSDM would map this relationship?",
    options:["A. Foundation","B. Fly","C. Run","D. Walk","E. Crawl"],
-   answer:["D"]},
+   answer:["C"]},
   {id:172,topic:4,
    text:"An Enterprise Architect of a financial services company is working across the enterprise and wants to track their capabilities. Which CSDM 5 domain is used?",
    options:["A. Build and Integration (Build)","B. Design and Planning (Design)","C. Service Delivery (Manage Technical)","D. Service Consumption (Sell/Consume)","E. Foundation"],
@@ -1059,7 +1078,7 @@ const QUESTIONS = [
   {id:179,topic:4,
    text:"A CSDM Data Manager needs metrics on the alignment of Technology Management Services (Technical Services) and Technology Management Offerings (Technical Service Offerings) with best practices. Which tab in the CSDM Data Foundation Dashboard provides this information?",
    options:["A. Crawl","B. Run","C. Walk","D. Fly"],
-   answer:["B"]},
+   answer:["C"]},
   {id:180,topic:4,
    text:"A CMDB Architect intends to build a CMDB using CSDM guidance. Which CMDB tables will the architect use to build the CSDM sell/consume domain?",
    options:["A. Business Capability, Information Object, Business Application","B. Business Service Offering, Business Service","C. Application Service, Technology Management Service (Technical Service), Technology Management Offering (Technical Service Offering)"],
@@ -1067,7 +1086,7 @@ const QUESTIONS = [
   {id:181,topic:4,
    text:"The Application Portfolio Management team is asking for help modeling platforms as Business Applications. How would this be mapped in CSDM using the ServiceNow Platform in the Incident and Change applications?",
    options:["A. ServiceNow Platform, Incident, and Change would all be web based Architecture type. Incident and Change would have a reference to ServiceNow Platform.","B. ServiceNow Platform would be an Architecture type of Platform Host. Incident and Change would be Platform Applications and have a reference to ServiceNow Platform.","C. ServiceNow Platform, Incident, and Change would all be web based Architecture type. A Depends On relationship would be created between ServiceNow Platform and Incident and Change.","D. ServiceNow Platform would be an Architecture type of Platform Host. Incident and Change would be Platform Applications. Then a Depends On relationship would be created between ServiceNow Platform and Incident and Change."],
-   answer:["B"]},
+   answer:["D"]},
   {id:182,topic:4,
    text:"A Manager needs information on how to correctly establish relationships between Infrastructure CIs, Technology Management Offerings (Technical Service Offerings), and Application Services within the CMDB. Which CSDM domain would provide this information?",
    options:["A. Design and Planning (Design)","B. Service Consumption (Sell / Consume)","C. Service Delivery (Manage Technical Services)","D. Build and Integration (Build)","E. Foundation"],
@@ -1087,7 +1106,7 @@ const QUESTIONS = [
   {id:186,topic:4,
    text:"The ITSM Manager wants to use Technology Management Offerings (Technical Service Offerings) to populate the support group of associated CIs. What CSDM stage would this be completed in?",
    options:["A. Run","B. Walk","C. Foundation","D. Fly","E. Crawl"],
-   answer:["A"]},
+   answer:["B"]},
   {id:187,topic:4,
    text:"A Configuration Manager is implementing end to end service modeling and wants to get help on status and playbooks for improving the quality. What does the Configuration Manager reference to obtain guidance?",
    options:["A. CMDB Data Foundation Dashboard","B. Service Mapping Data Foundation Dashboard","C. CSDM Data Foundation Dashboard","D. CMDB Workspace"],
@@ -1309,98 +1328,197 @@ const QUESTIONS = [
    answer:["A"]},
 ];
 
-// STATE
-let state = { mode:null, topic:null, questions:[], current:0, selected:[], answered:false, results:[] };
+const TOPICS=[
+  {name:"CI Class Management",icon:"🏗️"},
+  {name:"Discovery, IRE & Ingestion",icon:"🔍"},
+  {name:"Health & Governance",icon:"🛡️"},
+  {name:"Workspace & Unified Map",icon:"🗺️"},
+  {name:"CSDM Framework",icon:"🏛️"},
+];
 
-// NAVIGATION
-function showScreen(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active')); document.getElementById(id).classList.add('active'); window.scrollTo(0,0); }
-function showHome(){ showScreen('home'); }
+let state={mode:null,topic:null,questions:[],current:0,selected:[],answered:false,results:[],lastMode:null,lastTopic:null};
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+  // scroll quiz area to top
+  const qs=document.getElementById('quiz-scroll');
+  if(qs) qs.scrollTop=0;
+}
+
+function showHome(){showScreen('home');}
 
 function showTopicSelect(){
-  const grid=document.getElementById('topic-grid'); grid.innerHTML='';
+  const list=document.getElementById('topic-list');
+  list.innerHTML='';
   TOPICS.forEach((t,i)=>{
     const count=QUESTIONS.filter(q=>q.topic===i).length;
-    const card=document.createElement('div'); card.className='topic-card';
-    card.innerHTML=`<div class="t-icon">${t.icon}</div><div class="t-name">${t.name}</div><div class="t-count">${count} questions</div>`;
-    card.onclick=()=>startPractice(i); grid.appendChild(card);
+    const card=document.createElement('div');
+    card.className='topic-card';
+    card.innerHTML=`<span class="tc-icon">${t.icon}</span>
+      <div class="tc-info">
+        <div class="tc-name">${t.name}</div>
+        <div class="tc-count">${count} questions</div>
+      </div>
+      <span class="tc-arrow">›</span>`;
+    card.onclick=()=>startPractice(i);
+    list.appendChild(card);
   });
   showScreen('topic-select');
 }
 
-// START
 function startPractice(topicIdx){
-  state={mode:'practice',topic:topicIdx,questions:shuffle(QUESTIONS.filter(q=>q.topic===topicIdx)),current:0,selected:[],answered:false,results:[]};
-  showScreen('quiz'); renderQuestion();
-}
-function startMock(){
-  state={mode:'mock',topic:null,questions:shuffle(QUESTIONS).slice(0,75),current:0,selected:[],answered:false,results:[]};
-  showScreen('quiz'); renderQuestion();
+  state={mode:'practice',topic:topicIdx,
+    questions:shuffle(QUESTIONS.filter(q=>q.topic===topicIdx)),
+    current:0,selected:[],answered:false,results:[],
+    lastMode:'practice',lastTopic:topicIdx};
+  showScreen('quiz');
+  renderQuestion();
 }
 
-// RENDER QUESTION
+function startMock(){
+  state={mode:'mock',topic:null,
+    questions:shuffle(QUESTIONS).slice(0,75),
+    current:0,selected:[],answered:false,results:[],
+    lastMode:'mock',lastTopic:null};
+  showScreen('quiz');
+  renderQuestion();
+}
+
+function retryQuiz(){
+  if(state.lastMode==='mock') startMock();
+  else if(state.lastTopic!==null) startPractice(state.lastTopic);
+  else showHome();
+}
+
 function renderQuestion(){
   const q=state.questions[state.current];
-  state.selected=[]; state.answered=false;
-  const total=state.questions.length;
-  document.getElementById('progress-fill').style.width=((state.current/total)*100)+'%';
-  document.getElementById('quiz-meta').textContent=`Q ${state.current+1} / ${total}  ·  ${state.mode==='mock'?'Mock Exam':TOPICS[q.topic].name}`;
+  state.selected=[];
+  state.answered=false;
+
+  // progress
+  const pct=(state.current/state.questions.length)*100;
+  document.getElementById('progress-fill').style.width=pct+'%';
+  document.getElementById('quiz-counter').textContent=`${state.current+1} / ${state.questions.length}`;
+  document.getElementById('quiz-topic-label').textContent=state.mode==='mock'?'Mock Exam':TOPICS[q.topic].name;
   document.getElementById('q-number').textContent=`Question ${q.id}`;
   document.getElementById('q-text').textContent=q.text;
 
-  const ea=document.getElementById('exhibit-area'); ea.innerHTML='';
-  if(q.exhibit) ea.innerHTML=`<div class="exhibit"><span class="exhibit-label">📊 Exhibit / Context</span>${q.exhibit}</div>`;
+  // exhibit
+  const ea=document.getElementById('exhibit-area');
+  ea.innerHTML='';
+  if(q.exhibit){
+    ea.innerHTML=`<div class="exhibit"><span class="exhibit-label">📊 Exhibit</span>${q.exhibit}</div>`;
+  }
 
+  // multi hint
   document.getElementById('multi-hint').style.display=q.multi?'flex':'none';
 
-  const oc=document.getElementById('options'); oc.innerHTML='';
+  // options
+  const oc=document.getElementById('options');
+  oc.innerHTML='';
   q.options.forEach(opt=>{
     const key=opt.charAt(0);
-    const btn=document.createElement('button'); btn.className='option-btn';
-    btn.innerHTML=`<span class="opt-key">${key}.</span><span>${opt.slice(3)}</span>`;
-    btn.onclick=()=>handleSelect(key,btn,q); oc.appendChild(btn);
+    const btn=document.createElement('button');
+    btn.className='option-btn';
+    btn.innerHTML=`<span class="opt-key">${key}</span><span>${opt.slice(3)}</span>`;
+    btn.onclick=()=>handleSelect(key,btn,q);
+    oc.appendChild(btn);
   });
 
   document.getElementById('feedback-area').innerHTML='';
-  const ar=document.getElementById('action-row'); ar.innerHTML='';
-  if(q.multi){
-    const cb=document.createElement('button'); cb.className='btn-primary'; cb.id='check-btn'; cb.textContent='Check Answer';
-    cb.onclick=()=>submitMulti(q); ar.appendChild(cb);
+
+  // bottom bar
+  renderBottomBar(q);
+
+  // scroll to top
+  const qs=document.getElementById('quiz-scroll');
+  if(qs) qs.scrollTop=0;
+}
+
+function renderBottomBar(q){
+  const bb=document.getElementById('bottom-bar');
+  bb.innerHTML='';
+  if(q && q.multi && !state.answered){
+    const cb=document.createElement('button');
+    cb.className='btn-primary';
+    cb.textContent='Check Answer';
+    cb.id='check-btn';
+    cb.onclick=()=>submitMulti(q);
+    bb.appendChild(cb);
   }
 }
 
 function handleSelect(key,btn,q){
   if(state.answered) return;
   if(q.multi){
-    if(state.selected.includes(key)){ state.selected=state.selected.filter(k=>k!==key); btn.classList.remove('selected'); }
-    else { state.selected.push(key); btn.classList.add('selected'); }
-  } else { state.selected=[key]; checkAnswer(q); }
+    if(state.selected.includes(key)){
+      state.selected=state.selected.filter(k=>k!==key);
+      btn.classList.remove('selected');
+    } else {
+      state.selected.push(key);
+      btn.classList.add('selected');
+    }
+  } else {
+    state.selected=[key];
+    checkAnswer(q);
+  }
 }
 
-function submitMulti(q){ if(state.selected.length===0){showToast('Please select at least one answer.');return;} checkAnswer(q); }
+function submitMulti(q){
+  if(state.selected.length===0){showToast('Select at least one answer');return;}
+  checkAnswer(q);
+}
 
 function checkAnswer(q){
   state.answered=true;
   const correct=arraysEqual([...state.selected].sort(),[...q.answer].sort());
+
   document.querySelectorAll('.option-btn').forEach(btn=>{
     btn.disabled=true;
-    const key=btn.querySelector('.opt-key').textContent.replace('.','').trim();
+    const key=btn.querySelector('.opt-key').textContent.trim();
     if(q.answer.includes(key)) btn.classList.add('correct');
     else if(state.selected.includes(key)) btn.classList.add('wrong');
   });
+
   state.results.push({q,userAnswer:[...state.selected],correct});
+
   const fb=document.getElementById('feedback-area');
   fb.innerHTML=`<div class="feedback-box ${correct?'correct':'wrong'}">
-    <span class="fb-icon">${correct?'✅':'❌'}</span>
+    <span>${correct?'✅':'❌'}</span>
     <span class="fb-text">${correct?'<strong>Correct!</strong>':`<strong>Incorrect.</strong> Correct answer: <span class="fb-answer">${q.answer.join(', ')}</span>`}</span>
   </div>`;
-  const ar=document.getElementById('action-row'); ar.innerHTML='';
+
+  // scroll to show feedback
+  setTimeout(()=>{
+    fb.scrollIntoView({behavior:'smooth',block:'nearest'});
+  },100);
+
+  // update bottom bar with next/finish
+  const bb=document.getElementById('bottom-bar');
+  bb.innerHTML='';
   const isLast=state.current===state.questions.length-1;
-  const nb=document.createElement('button'); nb.className='btn-primary';
-  nb.textContent=isLast?'See Results':'Next Question →';
-  nb.onclick=isLast?showResults:nextQuestion; ar.appendChild(nb);
+  const nb=document.createElement('button');
+  nb.className='btn-primary';
+  nb.textContent=isLast?'See Results ›':'Next Question ›';
+  nb.onclick=isLast?showResults:nextQuestion;
+  bb.appendChild(nb);
+
+  // add prev button if not first
+  if(state.current>0){
+    const pb=document.createElement('button');
+    pb.className='btn-secondary';
+    pb.textContent='‹ Prev';
+    pb.onclick=()=>{state.current--;renderQuestion();};
+    bb.insertBefore(pb,nb);
+  }
 }
 
-function nextQuestion(){ state.current++; renderQuestion(); }
+function nextQuestion(){
+  state.current++;
+  renderQuestion();
+}
 
 function showResults(){
   const total=state.results.length;
@@ -1410,40 +1528,73 @@ function showResults(){
   document.getElementById('result-score').textContent=pct+'%';
   document.getElementById('result-score').className='result-score '+(pass?'pass':'fail');
   document.getElementById('result-label').textContent=pass?'🎉 PASSED':'📖 Keep Studying';
-  document.getElementById('result-sub').textContent=`${state.mode==='mock'?'Mock Exam':TOPICS[state.topic||0].name} · Pass mark: 70%`;
+  document.getElementById('result-sub').textContent=
+    `${state.mode==='mock'?'Mock Exam':TOPICS[state.topic||0].name} · Pass mark: 70%`;
   document.getElementById('r-correct').textContent=correct;
   document.getElementById('r-wrong').textContent=total-correct;
   document.getElementById('r-total').textContent=total;
-  renderReview('all'); showScreen('results');
+  renderReview('all');
+  showScreen('results');
 }
 
 function filterReview(type,btn){
-  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); renderReview(type);
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderReview(type);
 }
 
 function renderReview(filter){
-  const list=document.getElementById('review-list'); list.innerHTML='';
+  const list=document.getElementById('review-list');
+  list.innerHTML='';
   let items=state.results;
   if(filter==='wrong') items=items.filter(r=>!r.correct);
   if(filter==='correct') items=items.filter(r=>r.correct);
-  if(items.length===0){list.innerHTML='<div style="text-align:center;color:var(--muted);padding:2rem;font-family:\'Space Mono\',monospace">No items to show.</div>';return;}
+  if(!items.length){
+    list.innerHTML='<div style="text-align:center;color:var(--muted);padding:2rem;font-family:\'Space Mono\',monospace;font-size:0.8rem">Nothing to show.</div>';
+    return;
+  }
   items.forEach(r=>{
-    const div=document.createElement('div'); div.className='review-item '+(r.correct?'correct':'wrong');
-    const qt=r.q.text.length>130?r.q.text.slice(0,130)+'...':r.q.text;
+    const div=document.createElement('div');
+    div.className='review-item '+(r.correct?'correct':'wrong');
+    const qt=r.q.text.length>120?r.q.text.slice(0,120)+'…':r.q.text;
     div.innerHTML=`<div class="ri-qnum">Q${r.q.id} · ${TOPICS[r.q.topic].name}</div>
       <div class="ri-q">${qt}</div>
       <div class="ri-meta">
-        <span><span class="ans-label">Your answer: </span><span class="ans-val ${r.correct?'g':'r'}">${r.userAnswer.join(', ')||'—'}</span></span>
+        <span><span class="ans-label">Your: </span><span class="ans-val ${r.correct?'g':'r'}">${r.userAnswer.join(', ')||'—'}</span></span>
         <span><span class="ans-label">Correct: </span><span class="ans-val g">${r.q.answer.join(', ')}</span></span>
       </div>`;
     list.appendChild(div);
   });
 }
 
-function confirmExit(){ if(state.results.length>0&&!state.answered){if(!confirm('Exit quiz? Progress will be lost.'))return;} showHome(); }
-function showToast(msg){ const t=document.createElement('div'); t.className='toast'; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),3000); }
-function shuffle(arr){ const a=[...arr]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
-function arraysEqual(a,b){ return a.length===b.length&&a.every((v,i)=>v===b[i]); }
+function confirmExit(){
+  if(state.results.length>0&&!state.answered){
+    if(!confirm('Exit? Your progress will be lost.'))return;
+  }
+  if(state.mode==='practice') showTopicSelect();
+  else showHome();
+}
+
+function showToast(msg){
+  document.querySelectorAll('.toast').forEach(t=>t.remove());
+  const t=document.createElement('div');
+  t.className='toast'; t.textContent=msg;
+  document.body.appendChild(t);
+  setTimeout(()=>t.remove(),2500);
+}
+
+function shuffle(arr){
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+function arraysEqual(a,b){
+  return a.length===b.length&&a.every((v,i)=>v===b[i]);
+}
 
 document.getElementById('stat-q').textContent=QUESTIONS.length;
 </script>
